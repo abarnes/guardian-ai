@@ -1,0 +1,72 @@
+<% /* Test step with coverage — branches on testFramework */ -%>
+<% if (testFramework === 'vitest') { -%>
+- name: Run tests
+  run: npx vitest run --coverage
+<% } else if (testFramework === 'jest') { -%>
+- name: Run tests
+  run: npx jest --ci --coverage
+<% } else if (testFramework === 'pytest') { -%>
+- name: Run tests
+  run: |
+    pip install pytest pytest-cov
+    pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term
+<% } else if (testFramework === 'junit5') { -%>
+- name: Run tests
+  run: mvn verify --batch-mode --no-transfer-progress
+
+- name: Upload test results
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: test-results
+    path: target/surefire-reports/
+<% } else if (testFramework === 'kotest') { -%>
+<% if (framework === 'android') { -%>
+- name: Run tests
+  run: ./gradlew test
+
+- name: Upload test results
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: test-results
+    path: build/reports/tests/
+<% } else { -%>
+- name: Run tests
+  run: mvn verify --batch-mode --no-transfer-progress
+
+- name: Upload test results
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: test-results
+    path: target/surefire-reports/
+<% } -%>
+<% } else if (testFramework === 'go-test') { -%>
+- name: Run tests
+  run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
+<% } else if (testFramework === 'phpunit') { -%>
+- name: Run tests
+  run: vendor/bin/phpunit --coverage-clover coverage.xml
+<% } else if (testFramework === 'pest') { -%>
+- name: Run tests
+  run: vendor/bin/pest --coverage --min=80
+<% } else if (testFramework === 'xctest' || testFramework === 'swift-testing') { -%>
+- name: Run tests
+  run: swift test --enable-code-coverage
+<% } else if (testFramework === 'rspec') { -%>
+- name: Run tests
+  run: bundle exec rspec --format documentation
+<% } else if (testFramework === 'minitest') { -%>
+- name: Run tests
+  run: bundle exec rails test
+<% } else if (testFramework === 'flutter-test') { -%>
+- name: Run tests
+  run: flutter test --coverage
+<% } else if (testFramework === 'detox') { -%>
+- name: Run unit tests
+  run: npx jest --ci --coverage
+
+- name: Run E2E tests (Detox)
+  run: npx detox test --configuration ci
+<% } -%>

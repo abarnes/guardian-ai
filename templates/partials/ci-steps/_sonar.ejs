@@ -1,0 +1,20 @@
+<% /* SonarQube / SonarCloud scan step */ -%>
+<% if (staticAnalysis.includes('sonarcloud')) { -%>
+- name: SonarCloud scan
+  uses: SonarSource/sonarcloud-github-action@master
+  env:
+    SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+<% } else if (staticAnalysis.includes('sonarqube')) { -%>
+- name: SonarQube scan
+  uses: SonarSource/sonarqube-scan-action@master
+  env:
+    SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+- name: SonarQube quality gate
+  uses: SonarSource/sonarqube-quality-gate-action@master
+  timeout-minutes: 5
+  env:
+    SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+<% } -%>

@@ -1,0 +1,54 @@
+
+
+## Workflow: PR Review
+When asked to review a PR, follow these steps:
+1. Read all changed files using the diff
+2. Check for coding standard violations, security issues, missing tests
+3. Provide structured feedback: summary, issues found, suggestions
+
+## Workflow: PR Triage
+When asked to triage a PR:
+1. Check CI status for failed checks
+2. Read review comments that need responses
+3. Identify merge conflicts
+4. Guide through fixing each issue in priority order
+
+## Workflow: Security Review
+When asked for a security review:
+1. Identify files with user input handling, auth, or data access
+2. Check for OWASP top 10 vulnerabilities
+3. Verify secrets are not hardcoded
+4. Report findings with severity and fix suggestions
+
+## Workflow: Test Generation
+When asked to generate tests:
+<% if (['vitest', 'jest'].includes(testFramework)) { -%>
+1. Create test file in `tests/` matching source file path
+2. Use describe/it blocks with clear names
+<% } else if (testFramework === 'pytest') { -%>
+1. Create test file in `tests/` with `test_` prefix
+2. Use pytest fixtures for setup
+<% } else { -%>
+1. Create test file following project conventions
+<% } -%>
+3. Cover happy path, edge cases, and error scenarios
+4. Mock external dependencies
+
+## Workflow: Feature Validation
+When asked to validate a feature with Playwright:
+1. Identify acceptance criteria from the spec
+2. Write Playwright test that exercises each criterion
+3. Run the test and report pass/fail for each criterion
+<% if (pmIntegration) { -%>
+
+## Workflow: Ticket Management
+<% if (pmIntegration === 'jira') { -%>
+When asked to manage Jira tickets:
+1. Use the Jira API to create, update, or transition issues
+2. Link PRs to tickets using the branch naming convention
+<% } else if (pmIntegration === 'linear') { -%>
+When asked to manage Linear issues:
+1. Use the Linear API to create, update, or transition issues
+2. Link PRs to issues using the branch naming convention
+<% } -%>
+<% } -%>

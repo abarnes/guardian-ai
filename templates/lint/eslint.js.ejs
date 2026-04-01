@@ -1,0 +1,39 @@
+module.exports = {
+  root: true,
+  parser: '@typescript-eslint/parser',
+  plugins: ['@typescript-eslint'],
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+    'plugin:react/recommended',
+    'plugin:react-hooks/recommended',
+<% } -%>
+    'prettier',
+  ],
+  parserOptions: {
+    ecmaVersion: 2022,
+    sourceType: 'module',
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+    ecmaFeatures: { jsx: true },
+<% } -%>
+  },
+  env: {
+    node: true,
+    es2022: true,
+<% if (['react', 'nextjs', 'angular', 'vue'].includes(framework)) { -%>
+    browser: true,
+<% } -%>
+  },
+  rules: {
+    '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    '@typescript-eslint/explicit-function-return-type': 'off',
+    '@typescript-eslint/no-explicit-any': 'warn',
+  },
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+  settings: {
+    react: { version: 'detect' },
+  },
+<% } -%>
+  ignorePatterns: ['dist/', 'build/', 'node_modules/', 'coverage/'],
+};

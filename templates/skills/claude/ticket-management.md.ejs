@@ -1,0 +1,113 @@
+---
+description: Create, update, or transition project management tickets
+allowed-tools:
+  - Bash(gh *)
+  - Bash(curl *)
+  - Read
+  - Grep
+---
+
+# Ticket Management
+
+Manage project management tickets. $ARGUMENTS should specify the action and details.
+
+**Usage:** Provide an action — `create`, `update`, or `transition` — followed by relevant details.
+
+Examples:
+- `create: Bug — login form does not validate email`
+- `update PROJ-123: add acceptance criteria`
+- `transition PROJ-123 to done`
+
+## Steps
+
+<% if (pmIntegration === 'jira') { -%>
+### Jira Integration
+
+Requires `JIRA_BASE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN` environment variables.
+
+1. **Create a ticket**
+   - Parse the ticket type (Bug, Story, Task) and summary from $ARGUMENTS.
+   - Use `curl` to call the Jira REST API:
+     ```
+     curl -s -X POST "$JIRA_BASE_URL/rest/api/3/issue" \
+       -H "Content-Type: application/json" \
+       -u "$JIRA_EMAIL:$JIRA_API_TOKEN" \
+       -d '{"fields":{"project":{"key":"<PROJECT>"},"summary":"<SUMMARY>","issuetype":{"name":"<TYPE>"}}}'
+     ```
+   - Report the created ticket key and URL.
+
+2. **Update a ticket**
+   - Parse the ticket key and update details from $ARGUMENTS.
+   - Use `curl` to update the issue fields:
+     ```
+     curl -s -X PUT "$JIRA_BASE_URL/rest/api/3/issue/<KEY>" \
+       -H "Content-Type: application/json" \
+       -u "$JIRA_EMAIL:$JIRA_API_TOKEN" \
+       -d '{"fields":{...}}'
+     ```
+   - Add comments with `curl` to the `/comment` endpoint if needed.
+
+3. **Transition a ticket**
+   - Parse the ticket key and target status from $ARGUMENTS.
+   - Fetch available transitions: `GET /rest/api/3/issue/<KEY>/transitions`
+   - Find the transition ID matching the target status.
+   - Execute the transition: `POST /rest/api/3/issue/<KEY>/transitions`
+   - Confirm the new status.
+
+<% } else if (pmIntegration === 'linear') { -%>
+### Linear Integration
+
+Requires `LINEAR_API_KEY` environment variable.
+
+1. **Create a ticket**
+   - Parse the ticket title and details from $ARGUMENTS.
+   - Use `curl` to call the Linear GraphQL API:
+     ```
+     curl -s -X POST "https://api.linear.app/graphql" \
+       -H "Content-Type: application/json" \
+       -H "Authorization: $LINEAR_API_KEY" \
+       -d '{"query":"mutation { issueCreate(input: { title: \"<TITLE>\", teamId: \"<TEAM_ID>\" }) { success issue { id identifier url } } }"}'
+     ```
+   - Report the created issue identifier and URL.
+
+2. **Update a ticket**
+   - Parse the issue identifier and update details from $ARGUMENTS.
+   - Use the `issueUpdate` GraphQL mutation to modify fields.
+   - Add comments with the `commentCreate` mutation if needed.
+
+3. **Transition a ticket**
+   - Parse the issue identifier and target state from $ARGUMENTS.
+   - Fetch available workflow states: `query { workflowStates { nodes { id name } } }`
+   - Find the state ID matching the target status.
+   - Use `issueUpdate` mutation with the `stateId` field.
+   - Confirm the new state.
+
+<% } else { -%>
+### GitHub Issues (Default)
+
+Uses `gh` CLI for issue management.
+
+1. **Create a ticket**
+   - Parse the title and body from $ARGUMENTS.
+   - Run `gh issue create --title "<TITLE>" --body "<BODY>"`.
+   - Add labels if a type is specified (bug, feature, etc.).
+   - Report the created issue number and URL.
+
+2. **Update a ticket**
+   - Parse the issue number and update details from $ARGUMENTS.
+   - Use `gh issue edit <NUMBER>` to update title, body, labels, or assignees.
+   - Use `gh issue comment <NUMBER> --body "<COMMENT>"` to add comments.
+
+3. **Transition a ticket**
+   - Parse the issue number and target state from $ARGUMENTS.
+   - Use `gh issue close <NUMBER>` or `gh issue reopen <NUMBER>`.
+   - Add a state label if using a label-based workflow.
+
+<% } -%>
+
+## Report
+
+After completing the action, report:
+- **Action performed**: What was done.
+- **Ticket reference**: Key/number and URL.
+- **Current status**: The ticket's current state.

@@ -1,0 +1,74 @@
+---
+description: Review a pull request for coding standards, security issues, and best practices
+---
+
+# PR Review
+
+When asked to review a pull request, follow these steps.
+
+## 1. Gather PR Information
+
+Ask the user for the PR number if not provided, then examine the PR diff and metadata.
+
+## 2. Check Coding Standards
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+- Verify strict TypeScript usage — flag any untyped `any` without justification.
+- Confirm `const` over `let`, no `var`.
+- Check for proper async/await (no unhandled promises).
+- Ensure named exports over default exports.
+<% if (linter === 'eslint-prettier') { -%>
+- Verify alignment with ESLint + Prettier configuration.
+<% } else if (linter === 'biome') { -%>
+- Verify alignment with Biome configuration.
+<% } -%>
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+- Functional components with hooks only (no class components).
+- Components should be small and focused.
+<% } -%>
+<% } else if (language === 'python') { -%>
+- Verify type hints on all function signatures.
+- Confirm `pathlib.Path` over `os.path`.
+- Check for f-string usage over `.format()`.
+<% if (framework === 'fastapi') { -%>
+- Ensure Pydantic models for request/response schemas.
+- Verify dependency injection patterns.
+<% } else if (framework === 'django') { -%>
+- Check Django conventions for models, views, and URLs.
+<% } -%>
+<% } else if (language === 'go') { -%>
+- Verify all errors are handled (no `_` for error returns).
+- Check `context.Context` as first parameter where needed.
+- Confirm standard Go conventions (gofmt compliance).
+<% } else if (language === 'java') { -%>
+- Verify `Optional<T>` instead of returning null.
+- Check for try-with-resources on AutoCloseable objects.
+- Confirm immutable object patterns where appropriate.
+<% } else { -%>
+- Verify changes follow the project's configured linting rules.
+- Check for clean, readable code with small focused functions.
+<% } -%>
+
+## 3. Check for Security Issues
+
+- Look for hardcoded secrets, API keys, or credentials.
+- Check for SQL injection risks (verify parameterized queries).
+- Flag unsanitized user input.
+- Look for insecure dependencies or patterns.
+
+## 4. Check Test Coverage
+
+- Verify new functionality has corresponding tests.
+- Check that edge cases and error scenarios are covered.
+
+## 5. Provide Structured Feedback
+
+Format the review as:
+
+**Summary** — One paragraph overview of the changes.
+
+**Issues Found** — List each issue with severity (critical / warning / nit) and file:line reference.
+
+**Suggestions** — Actionable improvement suggestions.
+
+**Verdict** — Ready to merge, needs changes, or needs discussion.

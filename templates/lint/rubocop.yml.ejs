@@ -1,0 +1,117 @@
+# RuboCop configuration for <%= projectName %>
+# https://docs.rubocop.org/rubocop/configuration.html
+
+require:
+  - rubocop-performance
+<% if (framework === 'rails') { -%>
+  - rubocop-rails
+  - rubocop-rspec
+<% } else { -%>
+  - rubocop-rspec
+<% } -%>
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - 'node_modules/**/*'
+    - 'tmp/**/*'
+    - 'bin/**/*'
+<% if (framework === 'rails') { -%>
+    - 'db/schema.rb'
+    - 'db/migrate/**/*'
+    - 'config/initializers/**/*'
+    - 'config/environments/**/*'
+<% } -%>
+
+# Metrics
+Metrics/MethodLength:
+  Max: 20
+  CountAsOne:
+    - 'array'
+    - 'hash'
+    - 'heredoc'
+
+Metrics/ClassLength:
+  Max: 200
+
+Metrics/BlockLength:
+  Max: 25
+  Exclude:
+    - 'spec/**/*'
+    - 'test/**/*'
+<% if (framework === 'rails') { -%>
+    - 'config/routes.rb'
+    - 'config/environments/**/*'
+    - 'lib/tasks/**/*'
+<% } -%>
+
+Metrics/AbcSize:
+  Max: 25
+
+# Style
+Style/Documentation:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: always
+
+Style/StringLiterals:
+  EnforcedStyle: single_quotes
+
+Style/SymbolArray:
+  EnforcedStyle: brackets
+
+Style/WordArray:
+  EnforcedStyle: brackets
+
+Style/HashSyntax:
+  EnforcedShorthandSyntax: always
+
+# Layout
+Layout/LineLength:
+  Max: 120
+  AllowedPatterns:
+    - '^\s*#'
+
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+
+# Naming
+Naming/MethodParameterName:
+  MinNameLength: 2
+  AllowedNames:
+    - id
+    - to
+    - by
+    - at
+    - ip
+    - io
+    - db
+
+# RSpec
+RSpec/ExampleLength:
+  Max: 20
+
+RSpec/MultipleExpectations:
+  Max: 5
+
+RSpec/NestedGroups:
+  Max: 4
+<% if (framework === 'rails') { -%>
+
+# Rails
+Rails/UnknownEnv:
+  Environments:
+    - production
+    - development
+    - test
+    - staging
+
+Rails/SkipsModelValidations:
+  Enabled: true
+  AllowedMethods:
+    - 'update_column'
+<% } -%>

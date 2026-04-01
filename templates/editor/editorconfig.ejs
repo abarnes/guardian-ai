@@ -1,0 +1,42 @@
+# EditorConfig — https://editorconfig.org
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+charset = utf-8
+trim_trailing_whitespace = true
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+indent_style = space
+indent_size = 2
+<% } else if (language === 'python') { -%>
+indent_style = space
+indent_size = 4
+<% } else if (language === 'go') { -%>
+indent_style = tab
+indent_size = 4
+<% } else if (['java', 'kotlin'].includes(language)) { -%>
+indent_style = space
+indent_size = 4
+<% } else if (language === 'php') { -%>
+indent_style = space
+indent_size = 4
+<% } else if (language === 'swift') { -%>
+indent_style = space
+indent_size = 4
+<% } else if (language === 'ruby') { -%>
+indent_style = space
+indent_size = 2
+<% } else if (language === 'dart') { -%>
+indent_style = space
+indent_size = 2
+<% } else { -%>
+indent_style = space
+indent_size = 2
+<% } -%>
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab

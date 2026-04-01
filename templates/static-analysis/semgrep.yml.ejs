@@ -1,0 +1,43 @@
+rules:
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+  - id: guardian-no-eval
+    patterns:
+      - pattern: eval(...)
+    message: "Avoid eval() — it enables code injection attacks"
+    severity: ERROR
+    languages: [javascript, typescript]
+
+  - id: guardian-no-innerhtml
+    patterns:
+      - pattern: $X.innerHTML = ...
+    message: "Avoid innerHTML — use textContent or a sanitization library to prevent XSS"
+    severity: WARNING
+    languages: [javascript, typescript]
+<% } else if (language === 'python') { -%>
+  - id: guardian-no-exec
+    patterns:
+      - pattern: exec(...)
+    message: "Avoid exec() — it enables code injection attacks"
+    severity: ERROR
+    languages: [python]
+
+  - id: guardian-no-shell-true
+    patterns:
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+    message: "Avoid shell=True in subprocess — use a list of arguments instead"
+    severity: WARNING
+    languages: [python]
+<% } else if (language === 'java') { -%>
+  - id: guardian-no-sql-concat
+    patterns:
+      - pattern: |
+          String $QUERY = "..." + $INPUT + "...";
+    message: "Avoid string concatenation in SQL — use parameterized queries"
+    severity: ERROR
+    languages: [java]
+<% } else { -%>
+  # Add custom rules for your language
+  # See https://semgrep.dev/docs/writing-rules/overview
+<% } -%>

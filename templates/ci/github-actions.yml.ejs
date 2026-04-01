@@ -1,0 +1,145 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+<% const isJS = ['javascript', 'typescript', 'react-native'].includes(language); -%>
+<% const isPy = language === 'python'; -%>
+<% const isJava = ['java', 'kotlin'].includes(language); -%>
+<% const isGo = language === 'go'; -%>
+<% const hasSonar = staticAnalysis.includes('sonarqube') || staticAnalysis.includes('sonarcloud'); -%>
+<% const hasSemgrep = staticAnalysis.includes('semgrep'); -%>
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+<% if (isJS) { -%>
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+<% if (linter === 'eslint-prettier') { -%>
+      - run: npx eslint . --max-warnings 0
+<% } else if (linter === 'biome') { -%>
+      - run: npx biome check
+<% } -%>
+<% } else if (isPy) { -%>
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff pyright
+      - run: ruff check .
+      - run: ruff format --check .
+<% } else if (isGo) { -%>
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: golangci/golangci-lint-action@v6
+<% } else if (isJava) { -%>
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn checkstyle:check
+<% } -%>
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+<% if (isJS) { -%>
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+<% if (testFramework === 'vitest') { -%>
+      - run: npx vitest run --coverage
+<% } else { -%>
+      - run: npx jest --coverage
+<% } -%>
+<% } else if (isPy) { -%>
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest --cov --cov-report=xml
+<% } else if (isGo) { -%>
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: go test -race -coverprofile=coverage.out ./...
+<% } else if (isJava) { -%>
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn test --batch-mode
+<% } -%>
+
+<% if (hasSonar) { -%>
+  sonar:
+    name: SonarQube Analysis
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+<% if (staticAnalysis.includes('sonarcloud')) { -%>
+          SONAR_HOST_URL: https://sonarcloud.io
+<% } -%>
+
+<% } -%>
+<% if (hasSemgrep) { -%>
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep ci --config auto --config .semgrep.yml
+
+<% } -%>
+  secret-scan:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+<% if (secretDetection === 'gitleaks') { -%>
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+<% } else { -%>
+      - uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --only-verified
+<% } -%>
+
+  ai-review:
+    name: AI Code Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+<% if (aiReviewTools.includes('coderabbit')) { -%>
+      - name: CodeRabbit
+        run: echo "CodeRabbit reviews configured via .coderabbit.yaml"
+<% } -%>
+<% if (aiReviewTools.includes('qodana')) { -%>
+      - uses: JetBrains/qodana-action@v2024.3
+        env:
+          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
+<% } -%>

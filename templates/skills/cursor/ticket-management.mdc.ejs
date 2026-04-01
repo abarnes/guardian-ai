@@ -1,0 +1,79 @@
+---
+description: Create, update, or transition project management tickets via Jira, Linear, or GitHub Issues
+---
+
+# Ticket Management
+
+When asked to manage tickets, ask the user for the action (create, update, or transition) and relevant details if not provided.
+
+<% if (pmIntegration === 'jira') { -%>
+## Jira Integration
+
+Requires `JIRA_BASE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN` environment variables.
+
+### Create a Ticket
+- Ask for the ticket type (Bug, Story, Task) and summary.
+- Use the Jira REST API (`POST /rest/api/3/issue`) to create the issue.
+- Report the created ticket key and URL.
+
+### Update a Ticket
+- Ask for the ticket key (e.g., PROJ-123) and what to update.
+- Use the Jira REST API (`PUT /rest/api/3/issue/<KEY>`) to update fields.
+- Add comments via the `/comment` endpoint if needed.
+
+### Transition a Ticket
+- Ask for the ticket key and target status.
+- Fetch available transitions from `GET /rest/api/3/issue/<KEY>/transitions`.
+- Execute the matching transition via `POST /rest/api/3/issue/<KEY>/transitions`.
+- Confirm the new status.
+
+<% } else if (pmIntegration === 'linear') { -%>
+## Linear Integration
+
+Requires `LINEAR_API_KEY` environment variable.
+
+### Create a Ticket
+- Ask for the issue title and details.
+- Use the Linear GraphQL API (`issueCreate` mutation) to create the issue.
+- Report the created issue identifier and URL.
+
+### Update a Ticket
+- Ask for the issue identifier and what to update.
+- Use the `issueUpdate` GraphQL mutation to modify fields.
+- Add comments with the `commentCreate` mutation if needed.
+
+### Transition a Ticket
+- Ask for the issue identifier and target state.
+- Fetch workflow states via `workflowStates` query.
+- Use `issueUpdate` mutation with the matching `stateId`.
+- Confirm the new state.
+
+<% } else { -%>
+## GitHub Issues (Default)
+
+Uses the `gh` CLI for issue management.
+
+### Create a Ticket
+- Ask for the issue title and description.
+- Run `gh issue create --title "<TITLE>" --body "<BODY>"`.
+- Add labels if a type is specified (bug, feature, etc.).
+- Report the created issue number and URL.
+
+### Update a Ticket
+- Ask for the issue number and what to update.
+- Use `gh issue edit <NUMBER>` to update title, body, labels, or assignees.
+- Use `gh issue comment <NUMBER> --body "<COMMENT>"` to add comments.
+
+### Transition a Ticket
+- Ask for the issue number and target state.
+- Use `gh issue close <NUMBER>` or `gh issue reopen <NUMBER>`.
+- Add a state label if using a label-based workflow.
+
+<% } -%>
+
+## Report
+
+After completing the action, report:
+- **Action performed** — What was done.
+- **Ticket reference** — Key/number and URL.
+- **Current status** — The ticket's current state.

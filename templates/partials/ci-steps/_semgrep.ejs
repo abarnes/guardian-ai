@@ -1,0 +1,30 @@
+<% /* Semgrep scan step */ -%>
+<% if (staticAnalysis.includes('semgrep')) { -%>
+- name: Semgrep scan
+  uses: semgrep/semgrep-action@v1
+  with:
+    config: >-
+      p/default
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+      p/javascript
+      p/typescript
+      p/nodejs
+<% } else if (language === 'python') { -%>
+      p/python
+<% } else if (language === 'java') { -%>
+      p/java
+<% } else if (language === 'kotlin') { -%>
+      p/kotlin
+<% } else if (language === 'go') { -%>
+      p/golang
+<% } else if (language === 'ruby') { -%>
+      p/ruby
+<% } else if (language === 'php') { -%>
+      p/php
+<% } else if (language === 'swift') { -%>
+      p/swift
+<% } -%>
+      .semgrep.yml
+  env:
+    SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+<% } -%>

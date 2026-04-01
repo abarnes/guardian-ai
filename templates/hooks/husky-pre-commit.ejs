@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+<% if (linter === 'eslint-prettier') { -%>
+npx lint-staged
+<% } else if (linter === 'biome') { -%>
+npx biome check --staged --no-errors-on-unmatched
+<% } -%>
+
+# Secret detection on staged changes
+<% if (secretDetection === 'gitleaks') { -%>
+npx gitleaks protect --staged --verbose
+<% } else { -%>
+trufflehog filesystem . --since-commit HEAD --fail
+<% } -%>

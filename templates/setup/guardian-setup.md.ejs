@@ -1,0 +1,41 @@
+# Guardian AI — Setup Guide
+
+> This file lists only the steps Guardian could not automate. Everything else is already configured.
+
+<% const manualSteps = []; -%>
+<% if (staticAnalysis.includes('sonarcloud') && !credentials.sonarToken) { -%>
+<% manualSteps.push('Create a SonarCloud account at https://sonarcloud.io and connect your repository'); -%>
+<% } -%>
+<% if (staticAnalysis.includes('sonarqube')) { -%>
+<% manualSteps.push('Start SonarQube: `docker compose -f docker-compose.sonar.yml up -d` then visit http://localhost:9000'); -%>
+<% } -%>
+<% if (aiReviewTools.includes('coderabbit') && !credentials.coderabbitApiKey) { -%>
+<% manualSteps.push('Create a CodeRabbit account at https://coderabbit.ai and connect your repository'); -%>
+<% } -%>
+<% if (aiReviewTools.includes('codacy') && !credentials.codacyApiToken) { -%>
+<% manualSteps.push('Create a Codacy account at https://www.codacy.com and connect your repository'); -%>
+<% } -%>
+<% if (aiReviewTools.includes('deepsource') && !credentials.deepsourceToken) { -%>
+<% manualSteps.push('Create a DeepSource account at https://deepsource.com and connect your repository'); -%>
+<% } -%>
+<% if (aiReviewTools.includes('qodana') && !credentials.qodanaToken) { -%>
+<% manualSteps.push('Create a Qodana Cloud account at https://qodana.cloud and obtain a project token'); -%>
+<% } -%>
+<% if (aiReviewTools.includes('copilot-review')) { -%>
+<% manualSteps.push('Enable Copilot Code Review in your GitHub repository settings and assign "Copilot" as a PR reviewer'); -%>
+<% } -%>
+<% if (aiAssistants.includes('copilot')) { -%>
+<% manualSteps.push('Note: Copilot instructions (.github/copilot-instructions.md) are passive guidance only — Copilot does not support interactive skills like Claude Code or Cursor'); -%>
+<% } -%>
+<% if (monorepoDetected) { -%>
+<% manualSteps.push('Integrate the quality pipeline into your monorepo root CI configuration — Guardian skipped CI generation for this package'); -%>
+<% } -%>
+<% if (manualSteps.length === 0) { -%>
+No manual steps required! Your quality pipeline is fully configured.
+<% } else { -%>
+## Remaining Steps
+
+<% manualSteps.forEach((step, i) => { -%>
+<%= i + 1 %>. <%= step %>
+<% }); -%>
+<% } -%>

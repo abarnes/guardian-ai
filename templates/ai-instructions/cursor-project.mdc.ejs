@@ -1,0 +1,46 @@
+---
+description: Project-wide coding standards for <%= projectName %>
+alwaysApply: true
+---
+
+# Project Standards
+
+<% if (framework !== 'none') { -%>
+This is a **<%= language %>/<%= framework %>** project.
+<% } else { -%>
+This is a **<%= language %>** project.
+<% } -%>
+
+## Coding Conventions
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+- Strict TypeScript — no `any` without justification
+- Prefer `const`, never `var`
+- Named exports over default exports
+- async/await over raw Promises
+<% if (linter === 'eslint-prettier') { -%>
+- ESLint + Prettier enforced
+<% } else { -%>
+- Biome enforced for lint + format
+<% } -%>
+<% } else if (language === 'python') { -%>
+- Type hints on all function signatures
+- Ruff for linting and formatting
+- Pathlib over os.path
+<% } else if (language === 'go') { -%>
+- golangci-lint enforced
+- Return errors, don't panic
+- Standard Go conventions
+<% } else { -%>
+- Follow configured linting rules
+<% } -%>
+
+## Commits
+
+- Conventional Commits required: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `test:`
+
+## Security
+
+- Never commit secrets or credentials
+- Validate all user input
+- Parameterized queries for database access

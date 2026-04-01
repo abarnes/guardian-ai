@@ -1,0 +1,56 @@
+# PHPStan configuration for <%= projectName %>
+# https://phpstan.org/config-reference
+
+<% if (framework === 'laravel') { -%>
+includes:
+    - ./vendor/larastan/larastan/extension.neon
+<% } else if (framework === 'symfony') { -%>
+includes:
+    - ./vendor/phpstan/phpstan-symfony/extension.neon
+    - ./vendor/phpstan/phpstan-doctrine/extension.neon
+<% } -%>
+
+parameters:
+    level: 6
+
+    paths:
+<% if (framework === 'laravel') { -%>
+        - app
+        - config
+        - database
+        - routes
+<% } else if (framework === 'symfony') { -%>
+        - src
+        - config
+<% } else { -%>
+        - src
+<% } -%>
+
+    excludePaths:
+        - vendor
+<% if (framework === 'laravel') { -%>
+        - storage
+        - bootstrap/cache
+        - '*.blade.php'
+<% } else if (framework === 'symfony') { -%>
+        - var
+        - config/bundles.php
+<% } -%>
+
+    checkMissingIterableValueType: false
+    checkGenericClassInNonGenericObjectType: false
+
+    reportUnmatchedIgnoredErrors: false
+
+    ignoreErrors:
+<% if (framework === 'laravel') { -%>
+        # Laravel facade magic
+        - '#Call to static method [a-zA-Z]+\(\) on type [a-zA-Z\\]+Facade#'
+        # Eloquent dynamic properties
+        - '#Access to an undefined property [a-zA-Z\\]+Model::\$[a-zA-Z]+#'
+<% } else if (framework === 'symfony') { -%>
+        # Symfony container parameters
+        - '#Service "[a-zA-Z\\.]+" is private#'
+<% } -%>
+        # Allow mixed return in legacy code
+        - '#Method .+ should return .+ but returns mixed#'

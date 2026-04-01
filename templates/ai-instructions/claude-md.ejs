@@ -1,0 +1,87 @@
+# CLAUDE.md — Project Instructions for Claude Code
+
+## Project Overview
+
+- **Name**: <%= projectName %>
+<% if (framework !== 'none') { -%>
+- **Stack**: <%= language %> / <%= framework %>
+<% } else { -%>
+- **Language**: <%= language %>
+<% } -%>
+
+## Coding Standards
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+<% if (linter === 'eslint-prettier') { -%>
+- Follow ESLint + Prettier configuration in this project
+- Run `npx eslint --fix` before committing
+<% } else { -%>
+- Follow Biome configuration in this project
+- Run `npx biome check --write` before committing
+<% } -%>
+- Use strict TypeScript — avoid `any` unless justified with a comment
+- Prefer `const` over `let`; never use `var`
+- Use named exports over default exports
+- Prefer async/await over raw Promises
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+- Use functional components with hooks (no class components)
+- Keep components small and focused — extract hooks for shared logic
+<% } -%>
+<% } else if (language === 'python') { -%>
+- Follow Ruff linting and formatting configuration
+- Run `ruff check --fix && ruff format` before committing
+- Use type hints for all function signatures
+- Use `pathlib.Path` over `os.path`
+- Prefer f-strings over `.format()` or `%` formatting
+<% if (framework === 'fastapi') { -%>
+- Use Pydantic models for request/response schemas
+- Use dependency injection for services
+<% } else if (framework === 'django') { -%>
+- Follow Django conventions for models, views, and URLs
+- Use Django REST Framework serializers for API responses
+<% } -%>
+<% } else if (language === 'go') { -%>
+- Run `golangci-lint run` before committing
+- Follow standard Go conventions (gofmt, effective Go)
+- Use `errors.Is` / `errors.As` for error comparison
+- Return errors rather than using panic
+<% } else if (language === 'java') { -%>
+- Follow Checkstyle and Error Prone rules configured in this project
+- Use Optional<T> instead of returning null
+- Use try-with-resources for AutoCloseable objects
+<% } else { -%>
+- Follow the configured linting rules for this project
+- Keep functions small and focused
+<% } -%>
+
+## Testing
+
+<% if (testFramework === 'vitest') { -%>
+- Use Vitest for all tests — files in `tests/` with `.test.ts` extension
+- Use `describe`/`it` blocks with clear descriptions
+<% } else if (testFramework === 'jest') { -%>
+- Use Jest for all tests — files in `tests/` with `.test.ts` extension
+<% } else if (testFramework === 'pytest') { -%>
+- Use pytest — files in `tests/` with `test_` prefix
+- Use fixtures for shared setup
+<% } else { -%>
+- Write tests for all new functionality
+<% } -%>
+- Test edge cases and error scenarios, not just the happy path
+- Aim for meaningful coverage, not 100% line coverage
+
+## Commits & PRs
+
+- Use Conventional Commits: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `test:`
+- Keep commits atomic — one logical change per commit
+- Write descriptive PR titles and summaries
+
+## Security
+
+- Never commit secrets, API keys, or credentials
+- Use parameterized queries for all database access
+- Validate and sanitize all user input
+- Follow OWASP guidelines for web applications
+<% if (secretDetection === 'gitleaks') { -%>
+- Gitleaks runs on pre-commit and CI — secrets will be caught
+<% } -%>

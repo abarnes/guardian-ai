@@ -1,0 +1,21 @@
+# TruffleHog configuration
+# Run: trufflehog filesystem . --config trufflehog.yaml
+detectors:
+  - name: all
+    config: {}
+
+exclude_paths:
+  - node_modules/
+  - .git/
+  - package-lock.json
+  - yarn.lock
+  - pnpm-lock.yaml
+<% if (language === 'python') { -%>
+  - .venv/
+  - venv/
+<% } -%>
+<% if (['java', 'kotlin'].includes(language)) { -%>
+  - .gradle/
+  - build/
+  - target/
+<% } -%>

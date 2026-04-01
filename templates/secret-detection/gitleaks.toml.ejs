@@ -1,0 +1,24 @@
+# Gitleaks configuration — https://github.com/gitleaks/gitleaks
+title = "Guardian AI — Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Global allowlist"
+paths = [
+  '''node_modules''',
+  '''\.git''',
+  '''package-lock\.json''',
+  '''yarn\.lock''',
+  '''pnpm-lock\.yaml''',
+<% if (language === 'python') { -%>
+  '''\.venv''',
+  '''venv''',
+<% } -%>
+<% if (['java', 'kotlin'].includes(language)) { -%>
+  '''\.gradle''',
+  '''build''',
+  '''target''',
+<% } -%>
+]

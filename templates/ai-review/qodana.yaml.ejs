@@ -1,0 +1,26 @@
+version: "1.0"
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+linter: jetbrains/qodana-js:latest
+<% } else if (language === 'python') { -%>
+linter: jetbrains/qodana-python:latest
+<% } else if (['java', 'kotlin'].includes(language)) { -%>
+linter: jetbrains/qodana-jvm:latest
+<% } else if (language === 'go') { -%>
+linter: jetbrains/qodana-go:latest
+<% } else if (language === 'php') { -%>
+linter: jetbrains/qodana-php:latest
+<% } else { -%>
+linter: jetbrains/qodana-jvm-community:latest
+<% } -%>
+profile:
+  name: qodana.recommended
+exclude:
+  - name: All
+    paths:
+      - node_modules
+      - dist
+      - coverage
+<% if (language === 'python') { -%>
+      - .venv
+      - __pycache__
+<% } -%>

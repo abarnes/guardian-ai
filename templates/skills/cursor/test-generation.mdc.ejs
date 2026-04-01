@@ -1,0 +1,90 @@
+---
+description: Generate comprehensive tests for a file or module
+---
+
+# Test Generation
+
+When asked to generate tests, follow these steps.
+
+## 1. Analyze the Target
+
+Ask the user which file or module to test if not specified. Read the target and identify:
+- All public functions, classes, and methods.
+- Dependencies that need mocking.
+- Edge cases: null/undefined inputs, empty collections, boundary values, error conditions.
+
+## 2. Generate the Test File
+
+<% if (testFramework === 'vitest') { -%>
+Create a test file at `tests/<matching-path>.test.ts` using Vitest:
+
+- Import from `vitest`: `describe`, `it`, `expect`, `vi`, `beforeEach`.
+- Use `describe` blocks grouped by function/method.
+- Use `it` with behavior-focused descriptions (e.g., `it('returns empty array when no items match')`).
+- Use `vi.mock()` for module mocks and `vi.fn()` for function mocks.
+- Use `beforeEach` for shared setup, `afterEach` for cleanup.
+<% } else if (testFramework === 'jest') { -%>
+Create a test file at `tests/<matching-path>.test.ts` using Jest:
+
+- Use `describe` blocks grouped by function/method.
+- Use `it` with behavior-focused descriptions.
+- Use `jest.mock()` for module mocks and `jest.fn()` for function mocks.
+- Use `beforeEach` for shared setup.
+<% } else if (testFramework === 'pytest') { -%>
+Create a test file at `tests/test_<module_name>.py` using pytest:
+
+- Use `test_` prefix for all test functions.
+- Use `@pytest.fixture` for shared setup.
+- Use `@pytest.mark.parametrize` for testing multiple inputs.
+- Use `@patch` or `MagicMock` for mocking dependencies.
+- Use `pytest.raises` for expected exceptions.
+<% } else if (testFramework === 'junit5') { -%>
+Create a test file at `src/test/java/<matching-path>Test.java` using JUnit 5:
+
+- Use `@Nested` classes to group related tests.
+- Use `@DisplayName` for readable test descriptions.
+- Use `@ParameterizedTest` with `@ValueSource` or `@CsvSource` for data-driven tests.
+- Use Mockito `@Mock` and `@InjectMocks` for dependency mocking.
+<% } else if (testFramework === 'go') { -%>
+Create a test file at `<package>/<file>_test.go`:
+
+- Use table-driven tests with `[]struct` test cases.
+- Use `t.Run()` subtests for each case.
+- Use `t.Helper()` in helper functions.
+- Use `t.Parallel()` where tests are independent.
+<% } else { -%>
+Create a test file following the project's testing conventions:
+
+- Group tests by function or method.
+- Use descriptive test names.
+- Mock external dependencies.
+<% } -%>
+
+## 3. Test Categories
+
+For each function/method, write tests for:
+- **Happy path** — normal expected usage.
+- **Edge cases** — empty inputs, boundary values, max/min values.
+- **Error handling** — invalid inputs, missing dependencies, failure scenarios.
+- **Integration points** — verify mocks are called with correct arguments.
+
+## 4. Run and Fix
+
+<% if (testFramework === 'vitest') { -%>
+Run `npx vitest run <test-file>` and fix any failures.
+<% } else if (testFramework === 'jest') { -%>
+Run `npx jest <test-file>` and fix any failures.
+<% } else if (testFramework === 'pytest') { -%>
+Run `python -m pytest <test-file> -v` and fix any failures.
+<% } else if (testFramework === 'junit5') { -%>
+Run `./gradlew test --tests "<TestClass>"` and fix any failures.
+<% } else if (testFramework === 'go') { -%>
+Run `go test -v -run <TestFunc> ./<package>` and fix any failures.
+<% } else { -%>
+Run the tests using the project's test runner and fix any failures.
+<% } -%>
+Re-run until all tests pass.
+
+## 5. Report
+
+List the tests generated with a brief description of each. Report pass/fail status and note any functions that were difficult to test.

@@ -1,0 +1,48 @@
+<% /* Lint step — branches on linter */ -%>
+<% if (linter === 'eslint-prettier') { -%>
+- name: Lint (ESLint)
+  run: npx eslint . --max-warnings 0
+
+- name: Check formatting (Prettier)
+  run: npx prettier --check .
+<% } else if (linter === 'biome') { -%>
+- name: Lint & format (Biome)
+  run: npx biome ci .
+<% } else if (linter === 'ruff') { -%>
+- name: Lint (Ruff)
+  run: |
+    pip install ruff
+    ruff check .
+
+- name: Check formatting (Ruff)
+  run: ruff format --check .
+<% } else if (linter === 'checkstyle') { -%>
+- name: Lint (Checkstyle)
+  run: mvn checkstyle:check --batch-mode --no-transfer-progress
+<% } else if (linter === 'ktlint') { -%>
+- name: Lint (ktlint)
+  run: |
+    curl -sSLO https://github.com/pinterest/ktlint/releases/latest/download/ktlint
+    chmod a+x ktlint
+    ./ktlint --reporter=plain
+<% } else if (linter === 'golangci-lint') { -%>
+- name: Lint (golangci-lint)
+  uses: golangci/golangci-lint-action@v4
+  with:
+    version: latest
+<% } else if (linter === 'php-cs-fixer') { -%>
+- name: Lint (PHP-CS-Fixer)
+  run: vendor/bin/php-cs-fixer fix --dry-run --diff
+<% } else if (linter === 'pint') { -%>
+- name: Lint (Laravel Pint)
+  run: vendor/bin/pint --test
+<% } else if (linter === 'swiftlint') { -%>
+- name: Lint (SwiftLint)
+  run: swiftlint lint --strict
+<% } else if (linter === 'rubocop') { -%>
+- name: Lint (RuboCop)
+  run: bundle exec rubocop --format github
+<% } else if (linter === 'dart-analyze') { -%>
+- name: Analyze (Dart)
+  run: flutter analyze
+<% } -%>

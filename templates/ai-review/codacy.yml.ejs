@@ -1,0 +1,38 @@
+---
+engines:
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+  eslint:
+    enabled: true
+  jshint:
+    enabled: false
+<% } -%>
+<% if (language === 'python') { -%>
+  pylint:
+    enabled: true
+  bandit:
+    enabled: true
+<% } -%>
+<% if (language === 'java') { -%>
+  checkstyle:
+    enabled: true
+  pmd:
+    enabled: true
+<% } -%>
+  duplication:
+    enabled: true
+    config:
+      languages:
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+        - javascript
+<% } else if (language === 'python') { -%>
+        - python
+<% } else if (language === 'java') { -%>
+        - java
+<% } else { -%>
+        - generic
+<% } -%>
+exclude_paths:
+  - "node_modules/**"
+  - "dist/**"
+  - "coverage/**"
+  - "*.min.js"

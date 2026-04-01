@@ -1,0 +1,28 @@
+<% /* AI code review step — branches on aiReviewTools */ -%>
+<% if (aiReviewTools.includes('coderabbit')) { -%>
+# CodeRabbit reviews are triggered automatically on PR events via .coderabbit.yaml
+<% } -%>
+<% if (aiReviewTools.includes('copilot-review')) { -%>
+# Copilot Review is triggered automatically on PR events via repository settings
+<% } -%>
+<% if (aiReviewTools.includes('codacy')) { -%>
+- name: Codacy analysis
+  uses: codacy/codacy-analysis-cli-action@master
+  with:
+    project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+    upload: true
+<% } -%>
+<% if (aiReviewTools.includes('deepsource')) { -%>
+- name: DeepSource report
+  run: |
+    curl https://deepsource.io/cli | sh
+    ./bin/deepsource report --analyzer test-coverage --key <%= language === 'python' ? 'python' : language === 'go' ? 'go' : 'javascript' %> --value-file <%= language === 'python' ? 'coverage.xml' : language === 'go' ? 'coverage.out' : 'coverage/lcov.info' %>
+  env:
+    DEEPSOURCE_DSN: ${{ secrets.DEEPSOURCE_DSN }}
+<% } -%>
+<% if (aiReviewTools.includes('qodana')) { -%>
+- name: Qodana scan
+  uses: JetBrains/qodana-action@v2024.2
+  env:
+    QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
+<% } -%>

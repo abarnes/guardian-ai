@@ -1,0 +1,37 @@
+# Copilot Code Review Instructions
+
+## Review Focus Areas
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+- Ensure all functions have proper TypeScript types (no `any` unless justified)
+- Check for missing error handling in async/await blocks
+- Verify imports are used and organized
+- Flag potential XSS vulnerabilities (innerHTML, dangerouslySetInnerHTML)
+<% } else if (language === 'python') { -%>
+- Ensure type hints are used for function signatures
+- Check for missing error handling
+- Verify imports follow isort conventions
+- Flag potential injection vulnerabilities (eval, exec, shell=True)
+<% } else if (language === 'java') { -%>
+- Ensure proper null handling (Optional where appropriate)
+- Check for resource leaks (try-with-resources)
+- Verify exception handling is specific (no bare catch Exception)
+- Flag potential SQL injection (string concatenation in queries)
+<% } else { -%>
+- Follow language-specific best practices
+- Check for error handling
+- Verify security patterns
+<% } -%>
+
+## Testing Requirements
+
+- All new functions must have corresponding tests
+- Test edge cases and error scenarios
+- Maintain test coverage above configured thresholds
+
+## Security
+
+- Never commit secrets, API keys, or credentials
+- Use parameterized queries for database access
+- Validate and sanitize all user input
+- Follow OWASP guidelines for the project's domain

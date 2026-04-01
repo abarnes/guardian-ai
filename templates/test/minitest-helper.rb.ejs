@@ -1,0 +1,55 @@
+# frozen_string_literal: true
+
+# Minitest helper for <%= projectName %>
+
+<% if (framework === 'rails') { -%>
+ENV['RAILS_ENV'] ||= 'test'
+require_relative '../config/environment'
+require 'rails/test_help'
+<% } -%>
+require 'minitest/autorun'
+require 'minitest/pride'
+
+# SimpleCov must be started before any application code is loaded
+if ENV['COVERAGE'] || ENV['CI']
+  require 'simplecov'
+
+  SimpleCov.start<%= framework === 'rails' ? " 'rails'" : '' %> do
+    enable_coverage :branch
+
+    add_filter '/test/'
+    add_filter '/spec/'
+    add_filter '/vendor/'
+<% if (framework === 'rails') { -%>
+    add_filter '/config/'
+    add_filter '/db/'
+<% } -%>
+
+    add_group 'Models', '<%= framework === 'rails' ? 'app/models' : 'lib' %>'
+<% if (framework === 'rails') { -%>
+    add_group 'Controllers', 'app/controllers'
+    add_group 'Services', 'app/services'
+    add_group 'Jobs', 'app/jobs'
+    add_group 'Mailers', 'app/mailers'
+<% } -%>
+
+    minimum_coverage 80
+    minimum_coverage_by_file 50
+  end
+end
+<% if (framework === 'rails') { -%>
+
+module ActiveSupport
+  class TestCase
+    # Run tests in parallel with specified workers
+    parallelize(workers: :number_of_processors)
+
+    # Setup all fixtures in test/fixtures/*.yml
+    fixtures :all
+  end
+end
+<% } else { -%>
+
+# Add project lib to load path
+$LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+<% } -%>

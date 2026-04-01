@@ -1,0 +1,80 @@
+---
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+description: TypeScript/JavaScript specific rules
+globs: "*.ts,*.tsx,*.js,*.jsx"
+<% } else if (language === 'python') { -%>
+description: Python specific rules
+globs: "*.py"
+<% } else if (language === 'go') { -%>
+description: Go specific rules
+globs: "*.go"
+<% } else if (language === 'java') { -%>
+description: Java specific rules
+globs: "*.java"
+<% } else if (language === 'kotlin') { -%>
+description: Kotlin specific rules
+globs: "*.kt,*.kts"
+<% } else if (language === 'php') { -%>
+description: PHP specific rules
+globs: "*.php"
+<% } else if (language === 'swift') { -%>
+description: Swift specific rules
+globs: "*.swift"
+<% } else if (language === 'ruby') { -%>
+description: Ruby specific rules
+globs: "*.rb"
+<% } else if (language === 'dart') { -%>
+description: Dart specific rules
+globs: "*.dart"
+<% } else { -%>
+description: Language specific rules
+globs: "*"
+<% } -%>
+alwaysApply: false
+---
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+# TypeScript/JavaScript Rules
+
+- Use strict TypeScript types — avoid `any`
+- Handle all Promise rejections with try/catch or .catch()
+- Use `undefined` over `null` where possible
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+- Functional components only — no class components
+- Extract custom hooks for shared stateful logic
+- Use `useMemo`/`useCallback` only when profiling shows a need
+<% } -%>
+<% if (framework === 'nestjs') { -%>
+- Use decorators and dependency injection
+- Validate DTOs with class-validator
+<% } -%>
+<% } else if (language === 'python') { -%>
+# Python Rules
+
+- Type hints on all function parameters and return types
+- Use dataclasses or Pydantic models for structured data
+- Prefer list/dict comprehensions over loops for simple transforms
+- Use context managers for resource management
+<% if (framework === 'fastapi') { -%>
+- Use Pydantic models for all API schemas
+- async def for all endpoint handlers
+<% } -%>
+<% } else if (language === 'go') { -%>
+# Go Rules
+
+- Handle all errors — never use `_` for error returns
+- Use `context.Context` as first parameter for cancellable operations
+- Prefer table-driven tests
+- Use interfaces for dependency injection
+<% } else if (language === 'java') { -%>
+# Java Rules
+
+- Use Optional<T> instead of returning null
+- try-with-resources for AutoCloseable
+- Prefer immutable objects (final fields, builder pattern)
+<% } else { -%>
+# Language Rules
+
+- Follow configured linting rules
+- Write clear, self-documenting code
+<% } -%>

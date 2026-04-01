@@ -1,0 +1,85 @@
+---
+description: Perform a security audit against OWASP Top 10 and language-specific vulnerabilities
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git log *)
+  - Bash(git diff *)
+---
+
+# Security Review
+
+Audit the codebase (or the scope specified in $ARGUMENTS) for security vulnerabilities.
+
+## Steps
+
+1. **Identify high-risk files**
+   Search the codebase for files that handle:
+   - User input (forms, API request bodies, query parameters)
+   - Authentication and authorization
+   - Database queries
+   - File uploads and file system access
+   - Cryptography or token generation
+   - External API calls with credentials
+
+2. **Check OWASP Top 10 patterns**
+
+   For each high-risk file, check for:
+
+   - **A01 Broken Access Control** — missing auth checks, IDOR vulnerabilities, CORS misconfiguration.
+   - **A02 Cryptographic Failures** — weak hashing, plaintext secrets, missing encryption.
+   - **A03 Injection** — SQL injection, command injection, template injection.
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+     - Check for string concatenation in database queries (use parameterized queries).
+     - Check for `eval()`, `Function()`, or `child_process.exec()` with user input.
+     - Check for unsanitized HTML rendering (XSS via `innerHTML` or `dangerouslySetInnerHTML`).
+<% } else if (language === 'python') { -%>
+     - Check for f-strings or `.format()` in SQL queries (use parameterized queries).
+     - Check for `eval()`, `exec()`, or `os.system()` with user input.
+     - Check for `pickle.loads()` on untrusted data.
+<% if (framework === 'django') { -%>
+     - Check for `|safe` template filter on user data.
+     - Verify `CSRF_COOKIE_SECURE` and `SESSION_COOKIE_SECURE` are enabled.
+<% } else if (framework === 'fastapi') { -%>
+     - Verify Pydantic validation on all endpoints.
+     - Check for missing `Depends()` auth guards.
+<% } -%>
+<% } else if (language === 'go') { -%>
+     - Check for `fmt.Sprintf` in SQL queries (use parameterized queries).
+     - Check for `os/exec` with user-controlled input.
+     - Verify `html/template` is used over `text/template` for HTML output.
+<% } else if (language === 'java') { -%>
+     - Check for string concatenation in SQL (use PreparedStatement).
+     - Check for `Runtime.exec()` with user input.
+     - Verify `@Valid` annotations on request DTOs.
+<% } else { -%>
+     - Check for string concatenation in database queries.
+     - Check for shell command execution with user input.
+<% } -%>
+   - **A04 Insecure Design** — missing rate limiting, no brute-force protection.
+   - **A05 Security Misconfiguration** — debug mode in production, default credentials, verbose errors.
+   - **A06 Vulnerable Components** — check for known vulnerable dependency patterns.
+   - **A07 Auth Failures** — weak password rules, missing MFA hooks, session issues.
+   - **A08 Data Integrity Failures** — deserialization of untrusted data, missing signature checks.
+   - **A09 Logging Failures** — sensitive data in logs, missing audit trails.
+   - **A10 SSRF** — unvalidated URLs in server-side requests.
+
+3. **Check secrets hygiene**
+   - Search for hardcoded API keys, passwords, tokens, or connection strings.
+   - Verify `.env` files are in `.gitignore`.
+   - Check that secrets are loaded from environment variables.
+
+4. **Report findings**
+
+   ### Security Findings
+
+   For each finding:
+   | Severity | Category | File:Line | Description | Recommendation |
+   |----------|----------|-----------|-------------|----------------|
+   | CRITICAL/HIGH/MEDIUM/LOW | OWASP ID | path:line | What's wrong | How to fix |
+
+   ### Summary
+   - Total findings by severity.
+   - Top 3 most urgent items to fix.
+   - Overall security posture assessment.

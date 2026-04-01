@@ -1,0 +1,83 @@
+---
+description: Review a pull request for coding standards, security issues, and best practices
+allowed-tools:
+  - Bash(gh pr diff *)
+  - Bash(gh pr view *)
+  - Read
+  - Grep
+  - Glob
+---
+
+# PR Review
+
+Review the pull request specified in $ARGUMENTS (PR number or URL).
+
+## Steps
+
+1. **Fetch the PR metadata and diff**
+   - Run `gh pr view $ARGUMENTS` to get the PR title, description, and status.
+   - Run `gh pr diff $ARGUMENTS` to get the full diff.
+
+2. **Check coding standards**
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+   - Verify strict TypeScript usage — flag any `any` types without justification.
+   - Confirm `const` is preferred over `let` and `var` is never used.
+   - Check for proper async/await usage (no unhandled promises).
+   - Ensure named exports are used over default exports.
+<% if (linter === 'eslint-prettier') { -%>
+   - Verify changes align with ESLint + Prettier configuration.
+<% } else if (linter === 'biome') { -%>
+   - Verify changes align with Biome configuration.
+<% } -%>
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+   - Ensure functional components with hooks (no class components).
+   - Check that components are small and focused.
+<% } -%>
+<% } else if (language === 'python') { -%>
+   - Verify type hints on all function signatures.
+   - Confirm `pathlib.Path` is used over `os.path`.
+   - Check for proper f-string usage.
+<% if (framework === 'fastapi') { -%>
+   - Ensure Pydantic models for request/response schemas.
+   - Verify dependency injection patterns.
+<% } else if (framework === 'django') { -%>
+   - Check Django conventions for models, views, and URLs.
+<% } -%>
+<% } else if (language === 'go') { -%>
+   - Verify all errors are handled (no `_` for error returns).
+   - Check that `context.Context` is the first parameter where needed.
+   - Confirm standard Go conventions (gofmt compliance).
+<% } else if (language === 'java') { -%>
+   - Verify `Optional<T>` is used instead of returning null.
+   - Check for try-with-resources on AutoCloseable objects.
+   - Confirm immutable object patterns where appropriate.
+<% } else { -%>
+   - Verify changes follow the project's configured linting rules.
+   - Check for clean, readable code with small focused functions.
+<% } -%>
+
+3. **Check for security issues**
+   - Look for hardcoded secrets, API keys, or credentials.
+   - Check for SQL injection risks (verify parameterized queries).
+   - Flag any unsanitized user input.
+   - Look for insecure dependencies or patterns.
+
+4. **Check for test coverage**
+   - Verify new functionality has corresponding tests.
+   - Check that edge cases and error scenarios are covered.
+
+5. **Provide structured feedback**
+   Report your review in this format:
+
+   ### Summary
+   One paragraph overview of the changes and their purpose.
+
+   ### Issues Found
+   List each issue with severity (critical / warning / nit):
+   - **[severity]** file:line — description of the issue
+
+   ### Suggestions
+   List actionable improvement suggestions.
+
+   ### Verdict
+   State whether the PR is ready to merge, needs changes, or needs discussion.

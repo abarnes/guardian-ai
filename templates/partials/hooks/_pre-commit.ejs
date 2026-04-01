@@ -1,0 +1,39 @@
+<%# Generic pre-commit hook for languages without dedicated hook tooling -%>
+#!/usr/bin/env sh
+
+<% if (language === 'go') { -%>
+# Run golangci-lint on staged .go files
+golangci-lint run --new-from-rev=HEAD
+<% } else if (language === 'java') { -%>
+# Run Checkstyle via Gradle/Maven
+<% if (framework === 'spring-boot') { -%>
+./gradlew checkstyleMain 2>/dev/null || mvn checkstyle:check
+<% } -%>
+<% } else if (language === 'kotlin') { -%>
+# Run ktlint on staged files
+ktlint --relative "$(git diff --cached --name-only --diff-filter=ACMR -- '*.kt' '*.kts')"
+<% } else if (language === 'php') { -%>
+# Run PHP-CS-Fixer on staged files
+<% if (linter === 'pint') { -%>
+./vendor/bin/pint --test
+<% } else { -%>
+./vendor/bin/php-cs-fixer fix --dry-run --diff
+<% } -%>
+<% } else if (language === 'swift') { -%>
+# Run SwiftLint on staged files
+swiftlint lint --strict
+<% } else if (language === 'ruby') { -%>
+# Run RuboCop on staged files
+bundle exec rubocop --force-exclusion $(git diff --cached --name-only --diff-filter=ACMR -- '*.rb')
+<% } else if (language === 'dart') { -%>
+# Run dart analyze
+dart analyze --fatal-infos
+dart format --set-exit-if-changed .
+<% } -%>
+
+<% if (secretDetection === 'gitleaks') { -%>
+# Secret detection
+gitleaks protect --staged --verbose
+<% } else { -%>
+trufflehog filesystem . --since-commit HEAD --fail
+<% } -%>

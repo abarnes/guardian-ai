@@ -1,0 +1,10 @@
+module.exports = {
+<% if (linter === 'eslint-prettier') { -%>
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+  '*.{js,jsx,ts,tsx}': ['eslint --fix', 'prettier --write'],
+  '*.{json,md,yml,yaml}': ['prettier --write'],
+<% } -%>
+<% } else if (linter === 'biome') { -%>
+  '*.{js,jsx,ts,tsx,json}': ['biome check --write --no-errors-on-unmatched'],
+<% } -%>
+};

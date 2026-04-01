@@ -1,0 +1,45 @@
+<% /* Copilot instructions — single file, 4k char budget. Coding standards + skill workflow sections. */ -%>
+# <%= projectName %> — Coding Standards
+
+<% if (framework !== 'none') { -%>
+Stack: <%= language %> / <%= framework %>
+<% } else { -%>
+Language: <%= language %>
+<% } -%>
+
+## Code Quality
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+- Strict TypeScript, no `any` without justification
+- async/await over raw Promises
+- Named exports, const over let, never var
+<% if (linter === 'eslint-prettier') { -%>
+- ESLint + Prettier enforced
+<% } else { -%>
+- Biome enforced
+<% } -%>
+<% } else if (language === 'python') { -%>
+- Type hints on all functions
+- Ruff for lint/format
+<% } else if (language === 'go') { -%>
+- golangci-lint enforced, handle all errors
+<% } else { -%>
+- Follow configured linting rules
+<% } -%>
+
+## Testing
+<% if (['vitest', 'jest'].includes(testFramework)) { -%>
+- <%= testFramework === 'vitest' ? 'Vitest' : 'Jest' %> for tests in `tests/`
+<% } else if (testFramework === 'pytest') { -%>
+- pytest in `tests/`
+<% } else { -%>
+- Write tests for new functionality
+<% } -%>
+- Cover edge cases and error paths
+
+## Commits
+- Conventional Commits: feat:, fix:, chore:, refactor:, docs:, test:
+
+## Security
+- Never commit secrets
+- Parameterized queries, validate user input
+<%- include('../partials/copilot/_skill-workflows') %>

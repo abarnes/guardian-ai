@@ -1,0 +1,39 @@
+---
+description: Validate a feature against acceptance criteria using Playwright end-to-end tests
+---
+
+# Feature Validation
+
+When asked to validate a feature, follow these steps.
+
+## 1. Parse Acceptance Criteria
+
+Ask the user for the feature description and acceptance criteria if not provided. They may supply these inline or as a path to a spec file. List each criterion as a numbered item.
+
+## 2. Write the Playwright Test
+
+Create a Playwright test file at `tests/e2e/<feature-name>.spec.ts`.
+
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+- Use TypeScript with `@playwright/test` imports.
+<% } -%>
+- Write one `test()` block per acceptance criterion.
+- Use descriptive test names that match the criteria.
+- Include proper page navigation, element selectors, and assertions.
+- Add reasonable timeouts and wait conditions for async operations.
+
+## 3. Run the Test
+
+Execute the Playwright test using `npx playwright test tests/e2e/<feature-name>.spec.ts --reporter=list`. If tests fail due to environment issues (missing server, etc.), report the setup requirements.
+
+## 4. Report Results
+
+Present a table of results:
+
+| # | Criterion | Status | Notes |
+|---|-----------|--------|-------|
+| 1 | ...       | PASS/FAIL | Details if failed |
+
+For failures, include the assertion that failed, expected vs. actual behavior, and screenshot path if available.
+
+State how many criteria passed out of total and whether the feature is validated.
