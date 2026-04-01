@@ -1,0 +1,74 @@
+---
+description: Create a pull request from the current branch with conventional formatting
+allowed-tools:
+  - Bash(gh *)
+  - Bash(glab *)
+  - Bash(git *)
+  - Read
+  - Grep
+  - Glob
+---
+
+# PR Create
+
+Create a pull request from the current branch. If $ARGUMENTS is provided, use it as the task description or ticket reference.
+
+## Steps
+
+1. **Verify branch state**
+   - Run `git status` to ensure the working tree is clean. If there are uncommitted changes, commit them first with a conventional commit message.
+   - Run `git log --oneline origin/main..HEAD` (or the appropriate base branch) to see what commits will be included.
+   - If on `main` or `master`, create a feature branch first:
+<% if (pmIntegration === 'jira') { -%>
+     - Use naming convention: `feat/PROJ-123-short-description` (derive from $ARGUMENTS or commit messages).
+<% } else if (pmIntegration === 'linear') { -%>
+     - Use naming convention: `feat/ENG-123-short-description` (derive from $ARGUMENTS or commit messages).
+<% } else { -%>
+     - Use naming convention: `feat/short-description` (derive from $ARGUMENTS or commit messages).
+<% } -%>
+
+2. **Push the branch**
+   - Run `git push -u origin HEAD` to push the branch and set upstream tracking.
+
+3. **Generate PR metadata**
+   - **Title**: Derive from the commit messages or $ARGUMENTS. Use conventional format (e.g., `feat: add user authentication`).
+   - **Body**: Include:
+     - Summary of changes (from commit messages)
+     - List of modified files
+<% if (pmIntegration === 'jira') { -%>
+     - Jira ticket link (extract ticket ID from branch name or $ARGUMENTS)
+<% } else if (pmIntegration === 'linear') { -%>
+     - Linear issue link (extract issue ID from branch name or $ARGUMENTS)
+<% } -%>
+     - Test plan or verification steps
+
+4. **Create the PR**
+<% if (ciPlatform === 'github-actions') { -%>
+   - Show the user a preview of the PR title, body, and target branch.
+   - Ask for confirmation before creating.
+   - Run `gh pr create --title "<title>" --body "<body>" --draft` to create as a draft PR.
+   - Report the PR URL.
+<% } else if (ciPlatform === 'gitlab-ci') { -%>
+   - Show the user a preview of the MR title, body, and target branch.
+   - Ask for confirmation before creating.
+   - Run `glab mr create --title "<title>" --description "<body>" --draft` to create as a draft MR.
+   - Report the MR URL.
+<% } else if (ciPlatform === 'bitbucket-pipelines') { -%>
+   - Show the user a preview of the PR title, body, and target branch.
+   - Ask for confirmation before creating.
+   - Create the PR via the Bitbucket REST API using curl.
+   - Report the PR URL.
+<% } else if (ciPlatform === 'azure-devops') { -%>
+   - Show the user a preview of the PR title, body, and target branch.
+   - Ask for confirmation before creating.
+   - Run `az repos pr create --title "<title>" --description "<body>" --draft` to create as a draft PR.
+   - Report the PR URL.
+<% } -%>
+
+5. **Post-creation**
+<% if (pmIntegration === 'jira') { -%>
+   - If a Jira ticket was referenced, add the PR link as a comment on the ticket.
+<% } else if (pmIntegration === 'linear') { -%>
+   - If a Linear issue was referenced, the branch naming convention will auto-link.
+<% } -%>
+   - Suggest running `/pr-review` on the new PR as a self-check.

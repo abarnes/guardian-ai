@@ -8,15 +8,40 @@ interface BranchProtectionResult {
   error: string | null;
 }
 
+function branchExistsOnRemote(branch: string): boolean {
+  try {
+    execSync(`gh api repos/{owner}/{repo}/branches/${branch}`, {
+      stdio: 'pipe',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function configureGitHubBranchProtection(): BranchProtectionResult {
   try {
     // Determine the default branch
-    const defaultBranch = execSync('gh repo view --json defaultBranchRef --jq .defaultBranchRef.name', {
-      stdio: 'pipe',
-      encoding: 'utf-8',
-    }).trim();
+    let branch = 'main';
+    try {
+      const defaultBranch = execSync('gh repo view --json defaultBranchRef --jq .defaultBranchRef.name', {
+        stdio: 'pipe',
+        encoding: 'utf-8',
+      }).trim();
+      if (defaultBranch) branch = defaultBranch;
+    } catch {
+      // gh repo view can fail on repos with no pushes — fall back to 'main'
+    }
 
-    const branch = defaultBranch || 'main';
+    // Check if the branch exists on the remote yet
+    if (!branchExistsOnRemote(branch)) {
+      console.log(pc.yellow(`Branch '${branch}' does not exist on the remote yet (no pushes?).`));
+      console.log(pc.yellow('Branch protection will need to be configured after your first push.'));
+      return {
+        configured: false,
+        error: `Branch '${branch}' does not exist on the remote yet. Push your first commit, then re-run or configure manually.`,
+      };
+    }
 
     const protectionRules = JSON.stringify({
       required_status_checks: {

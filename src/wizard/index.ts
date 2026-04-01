@@ -14,6 +14,7 @@ import { selectSecretDetection } from './steps/secret-detection.js';
 import { selectAIReview } from './steps/ai-review.js';
 import { selectAIAssistants } from './steps/ai-assistants.js';
 import { selectPMIntegration } from './steps/pm-integration.js';
+import { selectPRAutomation } from './steps/pr-automation.js';
 import { selectSpeckit } from './steps/speckit.js';
 import { collectCredentials } from './steps/credentials.js';
 
@@ -77,6 +78,10 @@ export async function runWizard(
   const aiAssistants = await selectAIAssistants();
   handleCancel(aiAssistants);
 
+  // 10a. PR automation (only when Claude Code selected)
+  const { prAutomation, prRemediationStrategy, registerPRMonitor } = await selectPRAutomation(aiAssistants);
+  handleCancel(prAutomation);
+
   // 11. PM integration
   const pmIntegration = await selectPMIntegration();
   handleCancel(pmIntegration);
@@ -100,6 +105,9 @@ export async function runWizard(
     aiReviewTools,
     aiAssistants,
     pmIntegration,
+    prAutomation,
+    prRemediationStrategy,
+    registerPRMonitor,
     speckit,
     credentials,
     monorepoDetected: options.monorepoDetected,

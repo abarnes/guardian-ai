@@ -57,10 +57,39 @@ Review the pull request specified in $ARGUMENTS (PR number or URL).
 <% } -%>
 
 3. **Check for security issues**
+<% if (staticAnalysis.length > 0 || secretDetection) { -%>
+   Note: This project uses <%= [...staticAnalysis, secretDetection].filter(Boolean).join(', ') %> for automated scanning. Focus on issues those tools miss:
+<% } -%>
+<% if (['javascript', 'typescript', 'react-native'].includes(language)) { -%>
+   - Check for `eval()`, `Function()`, or `child_process.exec()` with user-controlled input.
+   - Check for unsanitized HTML rendering (`innerHTML`, `dangerouslySetInnerHTML`).
+   - Verify parameterized queries — no string concatenation in database calls.
+   - Check for prototype pollution patterns in object merging.
+<% if (['react', 'nextjs'].includes(framework)) { -%>
+   - Verify no sensitive data in client-side bundles or `getStaticProps`.
+<% } -%>
+<% } else if (language === 'python') { -%>
+   - Check for `eval()`, `exec()`, `os.system()`, or `pickle.loads()` with untrusted input.
+   - Verify parameterized queries — no f-strings or `.format()` in SQL.
+<% if (framework === 'django') { -%>
+   - Check for `|safe` template filter on user data, verify CSRF/session cookie settings.
+<% } else if (framework === 'fastapi') { -%>
+   - Verify Pydantic validation on all endpoints and `Depends()` auth guards.
+<% } -%>
+<% } else if (language === 'go') { -%>
+   - Check for `fmt.Sprintf` in SQL queries — use parameterized queries.
+   - Verify `html/template` over `text/template` for HTML output.
+   - Check for `os/exec` with user-controlled input.
+<% } else if (language === 'java') { -%>
+   - Verify `PreparedStatement` usage — no string concatenation in SQL.
+   - Check for `Runtime.exec()` with user input, verify `@Valid` on request DTOs.
+<% } else { -%>
+   - Verify parameterized queries — no string concatenation in database calls.
+   - Check for shell command execution with user-controlled input.
+<% } -%>
    - Look for hardcoded secrets, API keys, or credentials.
-   - Check for SQL injection risks (verify parameterized queries).
-   - Flag any unsanitized user input.
-   - Look for insecure dependencies or patterns.
+   - Check for missing authentication or authorization on new endpoints.
+   - Flag any SSRF risks (unvalidated URLs in server-side requests).
 
 4. **Check for test coverage**
    - Verify new functionality has corresponding tests.

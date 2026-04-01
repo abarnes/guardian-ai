@@ -5,7 +5,6 @@ const SKILL_NAMES = [
   'pr-review',
   'pr-triage',
   'feature-validation',
-  'security-review',
   'test-generation',
 ] as const;
 

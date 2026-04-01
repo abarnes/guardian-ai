@@ -1,4 +1,4 @@
-import { Language, Framework, Linter, TestFramework, CIPlatform, SecretDetection, StaticAnalysis, AIReviewTool, AIAssistant } from '../types.js';
+import { Language, Framework, Linter, TestFramework, CIPlatform, SecretDetection, StaticAnalysis, AIReviewTool, AIAssistant, PRAutomationLevel, PRRemediationStrategy } from '../types.js';
 
 export const DEFAULT_LANGUAGE = Language.TypeScript;
 export const DEFAULT_CI_PLATFORM = CIPlatform.GitHubActions;
@@ -6,6 +6,8 @@ export const DEFAULT_SECRET_DETECTION = SecretDetection.Gitleaks;
 export const DEFAULT_STATIC_ANALYSIS = [StaticAnalysis.SonarCloud, StaticAnalysis.Semgrep];
 export const DEFAULT_AI_REVIEW = [AIReviewTool.CodeRabbit];
 export const DEFAULT_AI_ASSISTANTS = [AIAssistant.ClaudeCode];
+export const DEFAULT_PR_AUTOMATION = PRAutomationLevel.None;
+export const DEFAULT_PR_REMEDIATION_STRATEGY = PRRemediationStrategy.Rebase;
 
 export function getDefaultFramework(language: Language): Framework {
   const map: Record<Language, Framework> = {

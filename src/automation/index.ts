@@ -3,6 +3,7 @@ import type { ProjectConfig, AutomationResult } from '../types.js';
 import { detectAvailableTools } from './detection.js';
 import { injectSecrets } from './secrets.js';
 import { configureBranchProtection } from './branch-protection.js';
+import { registerPRMonitorSchedule } from './schedule.js';
 
 export async function runAutomation(config: ProjectConfig): Promise<AutomationResult> {
   console.log(pc.bold('\nPost-generation automation'));
@@ -13,11 +14,17 @@ export async function runAutomation(config: ProjectConfig): Promise<AutomationRe
 
   if (!toolResult.status.available || !toolResult.status.authenticated) {
     console.log(pc.dim('Skipping automation — required CLI tool is not available or authenticated.'));
+
+    // Still attempt schedule registration (uses claude CLI, not the CI platform CLI)
+    const scheduleResult = registerPRMonitorSchedule(config);
+
     return {
       secretsInjected: [],
       secretsFailed: [],
       branchProtectionConfigured: false,
       branchProtectionError: 'CLI tool not available or not authenticated.',
+      scheduleRegistered: scheduleResult.registered,
+      scheduleError: scheduleResult.error,
     };
   }
 
@@ -27,6 +34,9 @@ export async function runAutomation(config: ProjectConfig): Promise<AutomationRe
   // 3. Configure branch protection
   const branchResult = configureBranchProtection(config);
 
+  // 4. Register PR monitor schedule
+  const scheduleResult = registerPRMonitorSchedule(config);
+
   console.log(pc.dim('─'.repeat(40)));
 
   return {
@@ -34,5 +44,7 @@ export async function runAutomation(config: ProjectConfig): Promise<AutomationRe
     secretsFailed: secretsResult.failed,
     branchProtectionConfigured: branchResult.configured,
     branchProtectionError: branchResult.error,
+    scheduleRegistered: scheduleResult.registered,
+    scheduleError: scheduleResult.error,
   };
 }

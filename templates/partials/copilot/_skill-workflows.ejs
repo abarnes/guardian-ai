@@ -12,13 +12,33 @@ When asked to triage a PR:
 2. Read review comments that need responses
 3. Identify merge conflicts
 4. Guide through fixing each issue in priority order
+<% if (prAutomation !== 'none') { -%>
+5. Remediate issues found:
+   - Fix deterministic CI failures (lint, type, build errors) and push
+   - Batch review comment changes into a single commit
+   - <%= prRemediationStrategy === 'rebase' ? 'Rebase onto base branch' : 'Merge base branch' %> to resolve conflicts
+   - Proactively rebase if >10 commits behind base
+   - Flag stale PRs (>7 days inactive) and large PRs (>500 lines)
+   - Apply status labels: ci-passing/ci-failing, conflicts, approved/changes-requested, stale
+<% } -%>
+<% if (prAutomation !== 'none') { -%>
 
-## Workflow: Security Review
-When asked for a security review:
-1. Identify files with user input handling, auth, or data access
-2. Check for OWASP top 10 vulnerabilities
-3. Verify secrets are not hardcoded
-4. Report findings with severity and fix suggestions
+## Workflow: PR Creation
+When asked to create a PR:
+1. Create a feature branch from the current branch
+<% if (pmIntegration === 'jira') { -%>
+2. Use naming convention: `feat/PROJ-123-short-description`
+<% } else if (pmIntegration === 'linear') { -%>
+2. Use naming convention: `feat/ENG-123-short-description`
+<% } else { -%>
+2. Use naming convention: `feat/short-description`
+<% } -%>
+3. Commit with conventional commit format
+4. Push and create PR with template-based description
+<% if (pmIntegration) { -%>
+5. Link to <%= pmIntegration === 'jira' ? 'Jira' : 'Linear' %> ticket in PR description
+<% } -%>
+<% } -%>
 
 ## Workflow: Test Generation
 When asked to generate tests:

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { renderTemplate } from '../../../src/generator/renderer.js';
-import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant, TemplateCategory } from '../../../src/types.js';
+import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant, TemplateCategory, PRAutomationLevel, PRRemediationStrategy } from '../../../src/types.js';
 import type { ProjectConfig } from '../../../src/types.js';
 import { parse as parseYAML } from 'yaml';
 import { parse as parseTOML } from 'smol-toml';
@@ -18,6 +18,9 @@ const tsConfig: ProjectConfig = {
   aiReviewTools: [AIReviewTool.CodeRabbit],
   aiAssistants: [AIAssistant.ClaudeCode],
   pmIntegration: null,
+  prAutomation: PRAutomationLevel.None,
+  prRemediationStrategy: PRRemediationStrategy.Rebase,
+  registerPRMonitor: false,
   speckit: true,
   credentials: {
     sonarToken: null,

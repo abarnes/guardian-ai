@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Setup script for PR Health Monitor — Desktop Scheduled Task
+#
+# This script provides instructions for setting up a desktop scheduled task
+# that monitors all open PRs for merge conflicts, CI failures, review comments,
+# and staleness.
+#
+# Desktop scheduled tasks run on your local machine — the Claude Code desktop app
+# or CLI must be running. Minimum interval: 1 minute.
+#
+<% if (ciPlatform === 'gitlab-ci') { -%>
+# Platform: GitLab CI — uses `glab` CLI for MR operations.
+# Full auto-remediation supported.
+<% } else if (ciPlatform === 'bitbucket-pipelines') { -%>
+# Platform: Bitbucket Pipelines — limited CLI support.
+# The monitor will produce detailed triage reports but may not auto-push fixes.
+<% } else if (ciPlatform === 'azure-devops') { -%>
+# Platform: Azure DevOps — uses `az repos` CLI.
+# The monitor will produce detailed triage reports but may not auto-push fixes.
+<% } -%>
+#
+# Prerequisites:
+#   - Claude Code desktop app or CLI running
+<% if (ciPlatform === 'gitlab-ci') { -%>
+#   - `glab` CLI installed and authenticated
+<% } else if (ciPlatform === 'azure-devops') { -%>
+#   - `az` CLI installed and authenticated with Azure DevOps extension
+<% } -%>
+#
+# Usage: Follow the instructions below to set up the scheduled task.
+
+set -euo pipefail
+
+echo "PR Health Monitor — Desktop Scheduled Task Setup"
+echo ""
+echo "Cloud scheduled tasks are only available for GitHub repositories."
+echo "For <%= ciPlatform === 'gitlab-ci' ? 'GitLab' : ciPlatform === 'bitbucket-pipelines' ? 'Bitbucket' : 'Azure DevOps' %>, use a desktop scheduled task instead."
+echo ""
+echo "Option 1: Via Claude Code CLI"
+echo "  Run the following command:"
+echo "  claude schedule create \\"
+echo "    --name 'pr-health-monitor' \\"
+echo "    --cron '0 */2 * * *' \\"
+echo "    --prompt 'Check all open PRs for merge conflicts, CI failures, unaddressed review comments, and staleness. Remediate issues where possible.' \\"
+echo "    --local"
+echo ""
+echo "Option 2: Via Claude Code Desktop App"
+echo "  1. Open Claude Code desktop app"
+echo "  2. Go to Settings → Scheduled Tasks"
+echo "  3. Create a new task with:"
+echo "     - Name: pr-health-monitor"
+echo "     - Schedule: Every 2 hours (0 */2 * * *)"
+echo "     - Prompt: Check all open PRs for merge conflicts, CI failures,"
+echo "       unaddressed review comments, and staleness."
+echo "     - Permission mode: auto-accept (for autonomous operation)"
+echo ""
+echo "Option 3: Via /schedule command"
+echo "  Run /schedule in an active Claude Code session."
+echo ""
+<% if (['bitbucket-pipelines', 'azure-devops'].includes(ciPlatform)) { -%>
+echo "Note: <%= ciPlatform === 'bitbucket-pipelines' ? 'Bitbucket' : 'Azure DevOps' %> has limited CLI support."
+echo "The monitor will focus on producing detailed triage reports with"
+echo "specific remediation steps rather than auto-pushing fixes."
+echo ""
+<% } -%>
+echo "The monitor will:"
+echo "  - Proactively rebase PRs that fall behind the base branch"
+echo "  - Fix deterministic CI failures (lint, type, build errors)"
+echo "  - Address review comments and reply to threads"
+echo "  - Resolve merge conflicts (<%= prRemediationStrategy === 'rebase' ? 'rebase strategy' : 'merge strategy' %>)"
+echo "  - Flag stale PRs (>7 days inactive) and large PRs (>500 lines)"
+echo "  - Apply status labels"

@@ -1,5 +1,5 @@
 ---
-description: Triage a pull request by checking CI status, review comments, and merge conflicts
+description: Triage a pull request by checking CI status, review comments, and merge conflicts<% if (prAutomation !== 'none') { %>, then remediate issues<% } %>
 ---
 
 # PR Triage
@@ -9,10 +9,16 @@ When asked to triage a pull request, follow these steps.
 ## 1. Check CI Status
 
 Ask the user for the PR number if not provided. Examine all CI check results for the PR. For each failing check, note the check name, status, and any error details.
+<% if (prAutomation !== 'none') { -%>
+For each failing check, fetch the full failure log to understand the root cause.
+<% } -%>
 
 ## 2. Read Review Comments
 
 Examine all review comments on the PR. Identify comments that require action — separate them into blocking (requested changes, unresolved threads) and non-blocking (suggestions, nits).
+<% if (prAutomation !== 'none') { -%>
+Further categorize actionable comments as: code change requests, questions, or style/preference issues.
+<% } -%>
 
 ## 3. Check for Merge Conflicts
 
@@ -27,7 +33,7 @@ List each check with pass/fail status. For failures, summarize the error and sug
 List unresolved review comments with file and line references. Suggest how to address each.
 
 ### Merge Conflicts
-List conflicting files if any. Suggest a resolution strategy (rebase vs. merge).
+List conflicting files if any. Suggest a resolution strategy (<%= prRemediationStrategy === 'rebase' ? 'rebase' : 'merge' %>).
 
 ### Recommended Next Steps
 Provide a prioritized action list:
@@ -35,3 +41,43 @@ Provide a prioritized action list:
 2. Resolve merge conflicts.
 3. Address blocking review comments.
 4. Respond to non-blocking comments.
+<% if (prAutomation !== 'none') { -%>
+
+## 5. Remediation
+
+After producing the triage report, proceed to fix the issues found.
+
+**Runaway guard**: If you have already pushed a fix commit for a specific failing check in this session, do NOT push another fix for the same check. Instead, comment that the issue persists and needs human attention.
+
+### Proactive Rebase
+If the branch is more than 10 commits behind the base branch, <%= prRemediationStrategy === 'rebase' ? 'rebase onto the base branch' : 'merge the base branch into the PR branch' %> to prevent conflicts from accumulating.
+
+### CI Failure Fixes
+For deterministic failures (lint errors, type errors, simple test fixes):
+- Apply the fix in the source files.
+- Commit with a `fix:` prefix.
+- Push to the PR branch.
+
+### Review Comment Responses
+- For code change requests: apply the change.
+- For questions: reply with an explanation.
+- For style issues: apply if aligned with project standards.
+- Batch ALL code changes into a single commit: `fix: address review feedback`.
+- Reply to each comment thread individually.
+
+### Conflict Resolution
+<% if (prRemediationStrategy === 'rebase') { -%>
+Rebase the PR branch onto the latest base branch. If conflicts require human judgment, explain which files conflict and why.
+<% } else { -%>
+Merge the base branch into the PR branch. If conflicts require human judgment, explain which files conflict and why.
+<% } -%>
+
+### Stale PR Detection
+If the PR has been inactive for more than 7 days, proactively <%= prRemediationStrategy === 'rebase' ? 'rebase' : 'merge base' %> to keep it current and leave a comment.
+
+### Size Monitoring
+If the PR diff exceeds 500 lines, suggest splitting it into smaller PRs.
+
+### Auto-Labeling
+Apply status labels based on triage results: `ci-passing`/`ci-failing`, `conflicts`, `approved`/`changes-requested`, `stale`, `large-pr`.
+<% } -%>

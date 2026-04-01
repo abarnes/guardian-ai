@@ -25,6 +25,7 @@ export function displaySummary(summary: GenerationSummary): void {
   const automatedActions = [
     ...automation.secretsInjected.map((s) => `${s} injected into CI secrets`),
     ...(automation.branchProtectionConfigured ? ['Branch protection configured on main'] : []),
+    ...(automation.scheduleRegistered ? ['PR health monitor schedule registered (every 2 hours)'] : []),
   ];
 
   if (automatedActions.length > 0) {
@@ -44,6 +45,9 @@ export function displaySummary(summary: GenerationSummary): void {
     }
     if (automation.branchProtectionError) {
       lines.push(`  ${pc.red('✗')} Branch protection: ${automation.branchProtectionError}`);
+    }
+    if (automation.scheduleError) {
+      lines.push(`  ${pc.red('✗')} PR monitor schedule: ${automation.scheduleError}`);
     }
   }
 

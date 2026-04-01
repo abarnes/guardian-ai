@@ -77,6 +77,8 @@ export async function generateProject(
         secretsFailed: [],
         branchProtectionConfigured: false,
         branchProtectionError: null,
+        scheduleRegistered: false,
+        scheduleError: null,
       },
       manualSteps: [],
     };

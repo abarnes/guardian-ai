@@ -7,6 +7,7 @@ import { aiInstructionsTemplates } from './ai-instructions.js';
 import { skillsTemplates } from './skills.js';
 import { speckitTemplates } from './speckit.js';
 import { pmTemplates } from './pm.js';
+import { prAutomationTemplates } from './pr-automation.js';
 
 export function registerAllTemplates(): void {
   registerTemplates(setupTemplates);
@@ -17,4 +18,5 @@ export function registerAllTemplates(): void {
   registerTemplates(skillsTemplates);
   registerTemplates(speckitTemplates);
   registerTemplates(pmTemplates);
+  registerTemplates(prAutomationTemplates);
 }

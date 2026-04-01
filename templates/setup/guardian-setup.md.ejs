@@ -30,6 +30,11 @@
 <% if (monorepoDetected) { -%>
 <% manualSteps.push('Integrate the quality pipeline into your monorepo root CI configuration — Guardian skipped CI generation for this package'); -%>
 <% } -%>
+<% if (prAutomation === 'full' && aiAssistants.includes('claude-code') && !registerPRMonitor && ciPlatform === 'github-actions') { -%>
+<% manualSteps.push('Run `bash scripts/setup-pr-monitor.sh` to register the PR health monitor as a cloud scheduled task (runs every 2 hours on Anthropic infrastructure — no local machine needed)'); -%>
+<% } else if (prAutomation === 'full' && aiAssistants.includes('claude-code') && !registerPRMonitor && ciPlatform !== 'github-actions') { -%>
+<% manualSteps.push('Run `bash scripts/setup-pr-monitor-desktop.sh` for instructions on setting up the PR health monitor as a desktop scheduled task (requires Claude Code desktop app or CLI running locally)'); -%>
+<% } -%>
 <% if (manualSteps.length === 0) { -%>
 No manual steps required! Your quality pipeline is fully configured.
 <% } else { -%>

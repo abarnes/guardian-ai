@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderTemplate } from '../../../src/generator/renderer.js';
-import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant } from '../../../src/types.js';
+import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant, PRAutomationLevel, PRRemediationStrategy } from '../../../src/types.js';
 import type { ProjectConfig } from '../../../src/types.js';
 
 const baseConfig: ProjectConfig = {
@@ -15,6 +15,9 @@ const baseConfig: ProjectConfig = {
   aiReviewTools: [AIReviewTool.CodeRabbit],
   aiAssistants: [AIAssistant.ClaudeCode, AIAssistant.Cursor, AIAssistant.Copilot],
   pmIntegration: null,
+  prAutomation: PRAutomationLevel.None,
+  prRemediationStrategy: PRRemediationStrategy.Rebase,
+  registerPRMonitor: false,
   speckit: false,
   credentials: { sonarToken: null, coderabbitApiKey: null, codacyApiToken: null, deepsourceToken: null, qodanaToken: null, ciAuthAvailable: false },
   monorepoDetected: false,
@@ -73,7 +76,6 @@ describe('AI instructions content-completeness (SC-007)', () => {
       const result = await renderTemplate('ai-instructions/copilot-instructions.md.ejs', baseConfig);
       expect(result).toContain('PR Review');
       expect(result).toContain('PR Triage');
-      expect(result).toContain('Security Review');
       expect(result).toContain('Test Generation');
     });
   });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderTemplate } from '../../../src/generator/renderer.js';
-import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant, PMIntegration } from '../../../src/types.js';
+import { Language, Framework, CIPlatform, Linter, TestFramework, StaticAnalysis, SecretDetection, AIReviewTool, AIAssistant, PMIntegration, PRAutomationLevel, PRRemediationStrategy } from '../../../src/types.js';
 import type { ProjectConfig } from '../../../src/types.js';
 
 const baseConfig: ProjectConfig = {
@@ -15,13 +15,16 @@ const baseConfig: ProjectConfig = {
   aiReviewTools: [AIReviewTool.CodeRabbit],
   aiAssistants: [AIAssistant.ClaudeCode, AIAssistant.Cursor, AIAssistant.Copilot],
   pmIntegration: PMIntegration.Jira,
+  prAutomation: PRAutomationLevel.None,
+  prRemediationStrategy: PRRemediationStrategy.Rebase,
+  registerPRMonitor: false,
   speckit: false,
   credentials: { sonarToken: null, coderabbitApiKey: null, codacyApiToken: null, deepsourceToken: null, qodanaToken: null, ciAuthAvailable: false },
   monorepoDetected: false,
   gitInitialized: true,
 };
 
-const SKILL_NAMES = ['pr-review', 'pr-triage', 'feature-validation', 'security-review', 'test-generation', 'ticket-management'];
+const SKILL_NAMES = ['pr-review', 'pr-triage', 'feature-validation', 'test-generation', 'ticket-management'];
 
 describe('AI skill cross-assistant consistency (FR-042)', () => {
   for (const skill of SKILL_NAMES) {
@@ -43,7 +46,6 @@ describe('AI skill cross-assistant consistency (FR-042)', () => {
     expect(result).toContain('PR Review');
     expect(result).toContain('PR Triage');
     expect(result).toContain('Feature Validation');
-    expect(result).toContain('Security Review');
     expect(result).toContain('Test Generation');
     expect(result).toContain('Ticket Management');
   });

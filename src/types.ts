@@ -114,6 +114,17 @@ export enum PMIntegration {
   Linear = 'linear',
 }
 
+export enum PRAutomationLevel {
+  None = 'none',
+  CreationOnly = 'creation-only',
+  Full = 'full',
+}
+
+export enum PRRemediationStrategy {
+  Rebase = 'rebase',
+  Merge = 'merge',
+}
+
 export enum TemplateCategory {
   CI = 'ci',
   Lint = 'lint',
@@ -128,6 +139,7 @@ export enum TemplateCategory {
   PMIntegration = 'pm-integration',
   Speckit = 'speckit',
   Setup = 'setup',
+  PRAutomation = 'pr-automation',
 }
 
 export interface CredentialSet {
@@ -151,6 +163,9 @@ export interface ProjectConfig {
   aiReviewTools: AIReviewTool[];
   aiAssistants: AIAssistant[];
   pmIntegration: PMIntegration | null;
+  prAutomation: PRAutomationLevel;
+  prRemediationStrategy: PRRemediationStrategy;
+  registerPRMonitor: boolean;
   speckit: boolean;
   credentials: CredentialSet;
   monorepoDetected: boolean;
@@ -194,6 +209,8 @@ export interface AutomationResult {
   secretsFailed: string[];
   branchProtectionConfigured: boolean;
   branchProtectionError: string | null;
+  scheduleRegistered: boolean;
+  scheduleError: string | null;
 }
 
 export interface GenerationSummary {
